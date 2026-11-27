@@ -118,6 +118,13 @@ m5::hal::error::error_t AdapterSPI::SPIClassImpl::writeWithTransaction(const uin
     return ret;
 }
 
+m5::hal::error::error_t AdapterSPI::SPIClassImpl::transferWithTransaction(const uint8_t* tx, uint8_t* rx,
+                                                                          const size_t len)
+{
+    _spi->transferBytes(tx, rx, len);  // tx == nullptr sends 0xFF, rx == nullptr discards
+    return m5::hal::error::error_t::OK;
+}
+
 AdapterSPI::AdapterSPI(SPIClass& spi, const SPISettings& settings, const gpio_num_t cs)
     : Adapter(Adapter::Type::SPI, new AdapterSPI::SPIClassImpl(spi, settings, cs))
 {
@@ -251,6 +258,12 @@ m5::hal::error::error_t AdapterSPI::ESPIDFImpl::writeWithTransaction(const uint1
         ret = do_transmit(data, nullptr, len);
     }
     return ret;
+}
+
+m5::hal::error::error_t AdapterSPI::ESPIDFImpl::transferWithTransaction(const uint8_t* tx, uint8_t* rx,
+                                                                        const size_t len)
+{
+    return do_transmit(tx, rx, len);
 }
 
 AdapterSPI::AdapterSPI(spi_device_handle_t handle, const gpio_num_t cs)

@@ -54,6 +54,11 @@ public:
         virtual void endTransaction()
         {
         }
+        virtual m5::hal::error::error_t transferWithTransaction(const uint8_t* /*tx*/, uint8_t* /*rx*/,
+                                                                const size_t /*len*/)
+        {
+            return m5::hal::error::error_t::NOT_IMPLEMENTED;
+        }
 
     protected:
         gpio_num_t _cs{GPIO_NUM_NC};
@@ -76,6 +81,8 @@ public:
                                                              const uint32_t stop) override;
         virtual m5::hal::error::error_t writeWithTransaction(const uint16_t reg, const uint8_t* data, const size_t len,
                                                              const uint32_t stop) override;
+        virtual m5::hal::error::error_t transferWithTransaction(const uint8_t* tx, uint8_t* rx,
+                                                                const size_t len) override;
 
     protected:
         SPIClass* _spi{};
@@ -97,6 +104,8 @@ public:
                                                              const uint32_t stop) override;
         virtual m5::hal::error::error_t writeWithTransaction(const uint16_t reg, const uint8_t* data, const size_t len,
                                                              const uint32_t stop) override;
+        virtual m5::hal::error::error_t transferWithTransaction(const uint8_t* tx, uint8_t* rx,
+                                                                const size_t len) override;
 
     protected:
         m5::hal::error::error_t do_transmit(const uint8_t* tx, uint8_t* rx, const size_t len);
@@ -135,6 +144,18 @@ public:
     inline virtual void endTransaction() override
     {
         impl()->endTransaction();
+    }
+
+    /*!
+      @brief Full-duplex transfer (call between beginTransaction and endTransaction)
+      @param tx Data to send (nullptr sends 0xFF dummy bytes)
+      @param rx Buffer for the received data (nullptr discards them)
+      @param len Number of bytes
+      @return Error code
+     */
+    inline m5::hal::error::error_t transferWithTransaction(const uint8_t* tx, uint8_t* rx, const size_t len)
+    {
+        return impl()->transferWithTransaction(tx, rx, len);
     }
 
 protected:
