@@ -41,8 +41,8 @@ AdapterSPI::SPIClassImpl::SPIClassImpl(SPIClass& spi, const SPISettings& setting
     : AdapterSPI::SPIImpl(output_cs_or_nc(cs)), _spi(&spi), _settings{settings}
 {
     if (_cs != GPIO_NUM_NC) {
+        gpio_set_level(_cs, 1);  // Latch high before enabling output to avoid a low glitch
         gpio_set_direction(_cs, GPIO_MODE_OUTPUT);
-        gpio_set_level(_cs, 1);  // Idle high
     }
 }
 
@@ -161,8 +161,8 @@ AdapterSPI::ESPIDFImpl::ESPIDFImpl(spi_device_handle_t handle, const gpio_num_t 
     : AdapterSPI::SPIImpl(output_cs_or_nc(cs)), _handle(handle)
 {
     if (_cs != GPIO_NUM_NC) {
+        gpio_set_level(_cs, 1);  // Latch high before enabling output to avoid a low glitch
         gpio_set_direction(_cs, GPIO_MODE_OUTPUT);
-        gpio_set_level(_cs, 1);  // Idle high
     }
 }
 
