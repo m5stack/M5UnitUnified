@@ -148,6 +148,13 @@ m5::hal::error::error_t to_spi_error(const esp_err_t err)
             return m5::hal::error::error_t::UNKNOWN_ERROR;
     }
 }
+
+// 0xFF dummy bytes sent on reads (matches Arduino transferBytes(nullptr, ...)); sized for one do_transmit chunk
+constexpr uint8_t dummy_tx[64] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+                                  0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+                                  0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+                                  0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+                                  0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 }  // namespace
 
 AdapterSPI::ESPIDFImpl::ESPIDFImpl(spi_device_handle_t handle, const gpio_num_t cs)
@@ -191,7 +198,7 @@ m5::hal::error::error_t AdapterSPI::ESPIDFImpl::do_transmit(const uint8_t* tx, u
     uint8_t* rp       = rx;
     size_t remain     = len;
     while (remain) {
-        const size_t n = (remain > 64) ? 64 : remain;
+        const size_t n = (remain > sizeof(dummy_tx)) ? sizeof(dummy_tx) : remain;
         spi_transaction_t t{};
         t.length = n * 8;  // In bits
         if (n <= 4) {
@@ -202,7 +209,7 @@ m5::hal::error::error_t AdapterSPI::ESPIDFImpl::do_transmit(const uint8_t* tx, u
             }
         } else {
             // 4 < n <= 64: FIFO via DMA-disabled bus accepts stack buffers
-            t.tx_buffer = tp;  // nullptr -> driver sends zeros
+            t.tx_buffer = tp ? tp : dummy_tx;  // The driver would send zeros for nullptr
             t.rx_buffer = rp;
         }
         const esp_err_t err = spi_device_polling_transmit(_handle, &t);
