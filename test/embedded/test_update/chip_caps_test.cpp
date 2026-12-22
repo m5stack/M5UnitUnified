@@ -549,7 +549,7 @@ TEST(ChipCaps, RmtV1RxPingPongOptIn)
 #endif
 #endif
 
-#if defined(M5_UNIT_UNIFIED_USING_RMT_V2)
+#if defined(M5_UNIT_UNIFIED_USING_RMT_V2) && M5_UNIT_UNIFIED_HAS_RMT
 // RMT v2 (ESP-IDF 5+): channels are allocated by the driver up to the TX/RX-capable counts
 TEST(ChipCaps, RmtV2ChannelAllocation)
 {
