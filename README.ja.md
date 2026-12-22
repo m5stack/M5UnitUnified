@@ -37,6 +37,23 @@ lib_deps=m5stack/M5Unit-foo ;使用したいユニットのライブラリ
 
 依存する M5UnitUnified 関連のライブラリは自動で DL されます
 
+#### CoreMatrix (ESP32-C61)
+pioarduino 55.03.x で CoreMatrix に使う場合は、`-march=rv32imac_zicsr_zifencei -mabi=ilp32` をコンパイル・アセンブル・リンクのフラグに追加してください
+([pio_c61_project/c61_march.py](pio_c61_project/c61_march.py) を参照)。無いと起動直後に `Illegal instruction` で停止します。pioarduino 61.04.00 以降では不要です
+
+このリポジトリの CoreMatrix 用テスト env はルートの `platformio.ini` ではなく [pio_c61_project](pio_c61_project) にあります。
+pioarduino は ESP32-C61 の Arduino ライブラリを ESP-IDF でビルドし、その際にプロジェクトディレクトリの `CMakeLists.txt` を使用・削除します。
+ルートにはこのライブラリ (ESP-IDF component) の `CMakeLists.txt` があるためです
+
+```sh
+pio test -d pio_c61_project -e test_CoreMatrix
+```
+
+VSCode では `pio_c61_project` を開いてください (またはワークスペースに追加)
+
+> [!NOTE]
+> 現行の pioarduino (55.03.x) 向けの暫定的な構成であり、今後のリリースで変更される可能性があります
+
 ## 使い方
 
 各ユニットのリポジトリの例も参照のこと。

@@ -18,6 +18,8 @@ on:
       - 'test/**.c'
       - '.github/workflows/platformio-build-check.yml'
       - 'platformio.ini'
+      - 'boards/**'
+      - 'pio_c61_project/**'
   pull_request:
     paths:
       - 'src/**.cpp'
@@ -30,6 +32,8 @@ on:
       - 'test/**.c'
       - '.github/workflows/platformio-build-check.yml'
       - 'platformio.ini'
+      - 'boards/**'
+      - 'pio_c61_project/**'
   workflow_dispatch:
 
 defaults:
@@ -82,3 +86,38 @@ jobs:
           environments: test_readme_${{ matrix.board }}
           project-dir: "./"
           project-conf: "./platformio.ini"
+
+  # CoreMatrix (ESP32-C61): pioarduino builds the C61 Arduino libraries with ESP-IDF (HybridCompile), which uses the
+  # CMakeLists.txt of the project directory and deletes it afterwards. The root has the CMakeLists.txt of this library,
+  # so the CoreMatrix envs are in pio_c61_project/ (see pio_c61_project/platformio.ini).
+  # The ESP-IDF build of the Arduino libraries takes several minutes.
+  build-corematrix:
+    name: CoreMatrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The composite action restores ~/.platformio from a cache on every use, which would undo the ESP32-C61 libraries
+      # made by the first step, so this job runs PlatformIO directly.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade platformio intelhex
+
+      # On the first build, pioarduino builds the C61 Arduino libraries with ESP-IDF, then rebuilds the env with a child
+      # `pio run` (not `pio test`), which leaves out the test sources and fails to link setup(). Build once to make the
+      # libraries (this step may fail), then build the tests with them.
+      - name: Build the ESP32-C61 Arduino libraries
+        continue-on-error: true
+        run: pio test -d pio_c61_project -e test_readme_CoreMatrix --without-uploading --without-testing
+
+      - name: Build tests
+        run: pio test -d pio_c61_project -e test_readme_CoreMatrix --without-uploading --without-testing
