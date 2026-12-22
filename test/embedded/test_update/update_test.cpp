@@ -45,6 +45,20 @@ static bool add_with_spi(UnitUnified& units, Component& u)
     return m5::unit::wiring::spiBus(units, u, SPI, settings);
 }
 
+// Boards without PortB / PortC whose PortA is the internal I2C bus (e.g. CoreMatrix) have no GPIO / UART port:
+// addGPIO() / addUART() must fail there instead of taking the internal I2C pins
+static bool has_gpio_port()
+{
+    const auto p = m5::unit::wiring::gpioPins();
+    return p.rx >= 0 && p.tx >= 0;
+}
+
+static bool has_uart_port()
+{
+    const auto p = m5::unit::wiring::uartPins();
+    return p.rx >= 0 && p.tx >= 0;
+}
+
 // Test: I2C unit add/begin/update lifecycle (success path)
 TEST(Component, Update)
 {
@@ -152,8 +166,13 @@ TEST(Component, AddGPIO)
     UnitDummyGPIO u;
     EXPECT_TRUE(u.canAccessGPIO());
     EXPECT_EQ(u.adapter()->type(), Adapter::Type::Unknown);
-    EXPECT_TRUE(add_with_gpio(units, u));
-    EXPECT_EQ(u.adapter()->type(), Adapter::Type::GPIO);
+    if (has_gpio_port()) {
+        EXPECT_TRUE(add_with_gpio(units, u));
+        EXPECT_EQ(u.adapter()->type(), Adapter::Type::GPIO);
+    } else {
+        EXPECT_FALSE(add_with_gpio(units, u));
+        EXPECT_EQ(u.adapter()->type(), Adapter::Type::Unknown);
+    }
 }
 
 // Test: UART unit add success
@@ -163,8 +182,13 @@ TEST(Component, AddUART)
     UnitDummyUART u;
     EXPECT_TRUE(u.canAccessUART());
     EXPECT_EQ(u.adapter()->type(), Adapter::Type::Unknown);
-    EXPECT_TRUE(add_with_uart(units, u));
-    EXPECT_EQ(u.adapter()->type(), Adapter::Type::UART);
+    if (has_uart_port()) {
+        EXPECT_TRUE(add_with_uart(units, u));
+        EXPECT_EQ(u.adapter()->type(), Adapter::Type::UART);
+    } else {
+        EXPECT_FALSE(add_with_uart(units, u));
+        EXPECT_EQ(u.adapter()->type(), Adapter::Type::Unknown);
+    }
 }
 
 // Test: SPI unit add success
@@ -276,7 +300,7 @@ TEST(Component, CombinedAccessMultiBus)
         EXPECT_FALSE(add_with_uart(units, u));
     }
 
-    // All-access unit should succeed on everything
+    // All-access unit should succeed on everything the board has a port for
     {
         UnitUnified units;
         UnitDummyAll u;
@@ -285,12 +309,12 @@ TEST(Component, CombinedAccessMultiBus)
     {
         UnitUnified units;
         UnitDummyAll u;
-        EXPECT_TRUE(add_with_gpio(units, u));
+        EXPECT_EQ(add_with_gpio(units, u), has_gpio_port());
     }
     {
         UnitUnified units;
         UnitDummyAll u;
-        EXPECT_TRUE(add_with_uart(units, u));
+        EXPECT_EQ(add_with_uart(units, u), has_uart_port());
     }
     {
         UnitUnified units;
