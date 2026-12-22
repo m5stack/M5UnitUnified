@@ -12,6 +12,9 @@
 #include <M5UnitComponent.hpp>
 #include <M5UnitUnified.hpp>
 
+#include <type_traits>
+#include <utility>
+
 // All M5Unit-* includes are conditional for CI builds without lib/ symlinks
 #if __has_include(<M5UnitUnifiedENV.h>)
 #include <M5UnitUnifiedENV.h>
@@ -153,6 +156,42 @@ const char* TypeName() {
 
 std::vector<m5::unit::Component*> vec;
 
+// Move checks are skipped for units that cannot be moved (e.g. UnitST25R3916: its NFC layers keep a reference to it)
+template <class U, bool = std::is_move_constructible<U>::value>
+struct check_move_construct {
+    template <typename... Args>
+    static void run(Args&&... args)
+    {
+        U tmp(std::forward<Args>(args)...);
+        U mc(std::move(tmp));
+    }
+};
+template <class U>
+struct check_move_construct<U, false> {
+    template <typename... Args>
+    static void run(Args&&...)
+    {
+    }
+};
+
+template <class U, bool = std::is_move_assignable<U>::value>
+struct check_move_assign {
+    template <typename... Args>
+    static void run(Args&&... args)
+    {
+        U src(std::forward<Args>(args)...);
+        U dst(std::forward<Args>(args)...);
+        dst = std::move(src);
+    }
+};
+template <class U>
+struct check_move_assign<U, false> {
+    template <typename... Args>
+    static void run(Args&&...)
+    {
+    }
+};
+
 template <class U, typename... Args>
 void each_unit_test(Args&&... args)
 {
@@ -175,14 +214,8 @@ void each_unit_test(Args&&... args)
     }
 
     // Move
-    {
-        U tmp(std::forward<Args>(args)...);
-        // Move constructor
-        U mc(std::move(tmp));
-        // assign by move
-        U mc2(std::forward<Args>(args)...);
-        mc2 = std::move(mc);
-    }
+    check_move_construct<U>::run(std::forward<Args>(args)...);
+    check_move_assign<U>::run(std::forward<Args>(args)...);
 
     vec.push_back(unit);
 }
