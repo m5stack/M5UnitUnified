@@ -47,6 +47,7 @@ jobs:
 
     strategy:
       fail-fast: false
+      max-parallel: 20
       matrix:
         platform-url:
           - https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -58,14 +59,12 @@ jobs:
           - m5stack_nanoc6  # ESP32-C6
           - m5stack_tab5    # ESP32-P4
           - m5stack_stamp_c3  # ESP32-C3 (single HP I2C, in_sel register field)
-          - esp32c5         # ESP32-C5 (no M5 board in 3.3.7): LP UART counted in SOC_UART_NUM
+          - esp32c5         # ESP32-C5 (no M5 board in esp32:esp32): LP UART counted in SOC_UART_NUM
 #          - esp32s2         # ESP32-S2 is not supported: M5Unified / M5GFX do not support it. Re-enable when they do
           # ESP32-C61: Arduino-ESP32 (esp32:esp32) ships no prebuilt libraries for it; built with m5stack:esp32 below
 
-        # Pinned to 3.3.7: 3.3.8 breaks the Tab5 (ESP32-P4) build upstream
-        # (BOARD_SDMMC_POWER_CHANNEL missing in variants/m5stack_tab5).
         platform-version:
-          - 3.3.7
+          - 3.3.12
 
         platform:
           - esp32
