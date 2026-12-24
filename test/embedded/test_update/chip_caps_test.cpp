@@ -277,7 +277,7 @@ TEST(ChipCaps, I2CLegacySclTimeout)
 #if defined(CONFIG_IDF_TARGET_ESP32)
     constexpr int expected = 0xFFFFF;  // APB cycles: about 13 ms, the longest ESP32 allows
 #else
-    constexpr int expected   = 20;  // 2^20 source clock cycles: about 26 ms at 40 MHz
+    constexpr int expected = 20;  // 2^20 source clock cycles: about 26 ms at 40 MHz
 #endif
     constexpr i2c_port_t port = I2C_NUM_0;
 
