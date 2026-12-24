@@ -7,4 +7,4 @@ dependencies:
   # (managed_components/m5stack__m5unified). M5UnitUnified picks it up through
   # idf_component_optional_requires; a name that does not match is skipped
   # silently and adapter_i2c.cpp builds the I2C_Class stub instead.
-  m5stack/M5Unified: ">=0.2.17"
+  m5stack/M5Unified: ">=0.3.2"
