@@ -75,6 +75,7 @@ jobs:
           - Paper
           - CoreInk
           - Tab5
+          - CoreP4X  # ESP32-P4 rev 3: not interchangeable with Tab5 (rev 1.x)
 
     steps:
       - name: Checkout

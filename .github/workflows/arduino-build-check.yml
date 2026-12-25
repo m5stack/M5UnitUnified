@@ -93,6 +93,13 @@ jobs:
             platform-version: 3.3.10-a
             platform: m5stack
             archi: esp32
+          # CoreP4X (ESP32-P4 rev 3): only in m5stack:esp32 3.3.10 or later. Tab5 cannot stand in for it:
+          # chip revisions before and after 3.00 use different prebuilt libraries
+          - platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
+            board: m5stack_corep4x
+            platform-version: 3.3.10-a
+            platform: m5stack
+            archi: esp32
           # ESP32-S2 on 2.x: not supported, M5Unified / M5GFX do not support it. Re-enable when they do
 #          - platform-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
 #            board: esp32s2
