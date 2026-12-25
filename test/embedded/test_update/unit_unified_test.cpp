@@ -160,44 +160,46 @@ std::vector<m5::unit::Component*> vec;
 template <class U, bool = std::is_move_constructible<U>::value>
 struct check_move_construct {
     template <typename... Args>
-    static void run(Args&&... args)
+    static void run(const Args&... args)
     {
-        U tmp(std::forward<Args>(args)...);
+        U tmp(args...);
         U mc(std::move(tmp));
     }
 };
 template <class U>
 struct check_move_construct<U, false> {
     template <typename... Args>
-    static void run(Args&&...)
+    static void run(const Args&...)
     {
+        M5_LOGI("Skip move construct: %s", U::name);
     }
 };
 
 template <class U, bool = std::is_move_assignable<U>::value>
 struct check_move_assign {
     template <typename... Args>
-    static void run(Args&&... args)
+    static void run(const Args&... args)
     {
-        U src(std::forward<Args>(args)...);
-        U dst(std::forward<Args>(args)...);
+        U src(args...);
+        U dst(args...);
         dst = std::move(src);
     }
 };
 template <class U>
 struct check_move_assign<U, false> {
     template <typename... Args>
-    static void run(Args&&...)
+    static void run(const Args&...)
     {
+        M5_LOGI("Skip move assign: %s", U::name);
     }
 };
 
 template <class U, typename... Args>
-void each_unit_test(Args&&... args)
+void each_unit_test(const Args&... args)
 {
     SCOPED_TRACE(U::name);
 
-    U* unit = new U(std::forward<Args>(args)...);
+    U* unit = new U(args...);
     EXPECT_TRUE((bool)unit);
 
     M5_LOGI(">>%02XH %08X [%s]", U::DEFAULT_ADDRESS, U::uid, U::name);
@@ -214,8 +216,8 @@ void each_unit_test(Args&&... args)
     }
 
     // Move
-    check_move_construct<U>::run(std::forward<Args>(args)...);
-    check_move_assign<U>::run(std::forward<Args>(args)...);
+    check_move_construct<U>::run(args...);
+    check_move_assign<U>::run(args...);
 
     vec.push_back(unit);
 }
