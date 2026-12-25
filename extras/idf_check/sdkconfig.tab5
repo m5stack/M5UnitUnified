@@ -1,0 +1,10 @@
+# M5Tab5 (-DM5_BOARD=tab5): ESP32-P4 chip revisions before 3.00.
+# IDF v5.5+ defaults the P4 minimum chip revision to v3.1 (REV_MIN_301), which rejects early P4
+# silicon -- the M5Tab5 reports revision v1.0, so flashing fails with
+#   "bootloader.bin requires chip revision in range [v3.1 - v3.99] (this chip is revision v1.0)".
+# Enable the pre-v3 selection and lower the minimum to v0.0. The image then supports v0.0 to v1.99 only, so it
+# does not run on CoreP4X (revision 3.x).
+# On IDF versions that do not have these keys they are ignored (with a warning); those
+# versions already default to a v1.0-compatible minimum, so the build still flashes.
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y
+CONFIG_ESP32P4_REV_MIN_0=y

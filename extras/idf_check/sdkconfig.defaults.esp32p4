@@ -1,0 +1,4 @@
+# ESP32-P4: the settings of every esp32p4 board. Applied automatically for the esp32p4 target after
+# sdkconfig.defaults. Nothing is needed here yet.
+# What depends on the board (the chip revision, ...) is in sdkconfig.<board>, chosen with -DM5_BOARD=<board>
+# (see m5_board.cmake).
