@@ -1,4 +1,4 @@
-# ESP-IDF component manifest for M5UnitUnified.
+# ESP-IDF component registration for M5UnitUnified.
 # Upstream: https://github.com/m5stack/M5UnitUnified
 #
 # Notes
