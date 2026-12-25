@@ -59,7 +59,7 @@ jobs:
           - m5stack_nanoc6  # ESP32-C6
           - m5stack_tab5    # ESP32-P4
           - m5stack_stamp_c3  # ESP32-C3 (single HP I2C, in_sel register field)
-          - esp32c5         # ESP32-C5 (no M5 board in esp32:esp32): LP UART counted in SOC_UART_NUM
+          - esp32c5         # ESP32-C5 on the official package (ToughC5 is in m5stack:esp32 only, below): LP UART counted in SOC_UART_NUM
 #          - esp32s2         # ESP32-S2 is not supported: M5Unified / M5GFX do not support it. Re-enable when they do
           # ESP32-C61: Arduino-ESP32 (esp32:esp32) ships no prebuilt libraries for it; built with m5stack:esp32 below
 
@@ -97,6 +97,18 @@ jobs:
           # chip revisions before and after 3.00 use different prebuilt libraries
           - platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
             board: m5stack_corep4x
+            platform-version: 3.3.10-a
+            platform: m5stack
+            archi: esp32
+          # ToughC5 (ESP32-C5): only in m5stack:esp32 (3.3.8 or later)
+          - platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
+            board: m5stack_toughc5
+            platform-version: 3.3.10-a
+            platform: m5stack
+            archi: esp32
+          # NanoH2 (ESP32-H2): only in m5stack:esp32
+          - platform-url: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
+            board: m5stack_nano_h2
             platform-version: 3.3.10-a
             platform: m5stack
             archi: esp32
