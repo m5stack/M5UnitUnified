@@ -45,7 +45,7 @@ static bool add_with_spi(UnitUnified& units, Component& u)
     return m5::unit::wiring::spiBus(units, u, SPI, settings);
 }
 
-// Boards without PortB / PortC whose PortA is the internal I2C bus (e.g. CoreMatrix) have no GPIO / UART port:
+// Boards without PortB / PortC whose PortA is the internal I2C bus have no GPIO / UART port:
 // addGPIO() / addUART() must fail there instead of taking the internal I2C pins
 static bool has_gpio_port()
 {
@@ -461,4 +461,35 @@ TEST(Wiring, AddUARTRxBufferSize)
 
     serial.end();
     serial.setRxBufferSize(256);
+}
+
+// Test: PortA is not borrowed for GPIO / UART when it is the internal I2C bus
+TEST(Wiring, NoFallbackToInternalI2C)
+{
+    // Boards whose PortA pins are the internal I2C pins: the rows of M5Unified (0.3.2) _pin_table_i2c_ex_in
+    // whose In and Ex pins are the same. Add a board here when M5Unified adds one.
+    const auto board  = M5.getBoard();
+    const bool shared = board == m5::board_t::board_M5Stack || board == m5::board_t::board_ArduinoNessoN1 ||
+                        board == m5::board_t::board_M5CoreMatrix || board == m5::board_t::board_M5ToughC5;
+    EXPECT_EQ(m5::unit::wiring::portASharesInternalI2C(), shared);
+
+    const int8_t sda  = M5.getPin(m5::pin_name_t::in_i2c_sda);
+    const int8_t scl  = M5.getPin(m5::pin_name_t::in_i2c_scl);
+    auto not_internal = [sda, scl](const int8_t pin) { return pin < 0 || (pin != sda && pin != scl); };
+
+    using m5::unit::wiring::GpioRole;
+    for (const auto role : {GpioRole::Both, GpioRole::InOnly, GpioRole::OutOnly}) {
+        const auto g = m5::unit::wiring::gpioPins(role);
+        EXPECT_TRUE(not_internal(g.rx)) << "role " << static_cast<int>(role);
+        EXPECT_TRUE(not_internal(g.tx)) << "role " << static_cast<int>(role);
+        if (shared) {
+            EXPECT_FALSE(g.fallback_a) << "role " << static_cast<int>(role);
+        }
+    }
+    const auto u = m5::unit::wiring::uartPins();
+    EXPECT_TRUE(not_internal(u.rx));
+    EXPECT_TRUE(not_internal(u.tx));
+    if (shared) {
+        EXPECT_FALSE(u.fallback_a);
+    }
 }
