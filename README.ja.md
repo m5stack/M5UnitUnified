@@ -305,6 +305,7 @@ void loop() {
 - ESP-IDF native (5.1 以降)
 
 > **NOTE:** ESP-IDF native でのビルドは ESP-IDF **5.1 以降** (5.x および 6.x) を対象としています。
+> ESP32-P4 は ESP-IDF **5.3 以降**、ESP32-C5 / ESP32-C61 は ESP-IDF **5.5 以降**が必要です。
 > NessoN1 の `wiring::addHatI2C` は HatPort (ESP32-C6 の LP I2C) を使います。ESP-IDF native では ESP-IDF **5.3 以降**、Arduino では Arduino-ESP32 **3.2 以降**が必要です。
 
 将来的には Wire クラス等を直接使わず、全て M5HAL 経由で接続を行えるようになる予定です。
@@ -348,6 +349,5 @@ Git コミットのハッシュを html に出力したい場合は、 git ク�
 
 ### 必要な物
 - [Doxygen](https://www.doxygen.nl/)
-- [pcregrep](https://formulae.brew.sh/formula/pcre2)
 - [Git](https://git-scm.com/)
 
