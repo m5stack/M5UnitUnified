@@ -195,7 +195,7 @@ inline I2CPins i2cPins(const NessoPort nesso = NessoPort::PortB)
 
 /*!
   @brief Whether the PortA pins are the internal I2C pins (one shared bus)
-  @return True on boards whose only Grove port is the internal I2C bus itself (CoreMatrix)
+  @return True if the PortA pins are the internal I2C pins (e.g. Core, ToughC5, CoreMatrix)
   @note Using such a PortA as GPIO / UART would cut off the internal devices (PMIC, IO expander, IMU...).
 */
 inline bool portASharesInternalI2C()
@@ -235,7 +235,7 @@ inline GpioPinPair gpioPins(const GpioRole role = GpioRole::Both)
   @return UartPinPair { rx, tx, fallback_a }
   @note Pure: does NOT release Ex_I2C on NanoC6/NanoH2. The caller (addUART) handles that side
         effect when fallback_a is true on those boards.
-  @note No fallback when PortA is the internal I2C bus (portASharesInternalI2C()): rx / tx are -1.
+  @note No fallback when PortA is the internal I2C bus (portASharesInternalI2C()): the missing pin(s) stay -1.
 */
 inline UartPinPair uartPins()
 {
@@ -370,7 +370,7 @@ inline bool i2cSoftware(UnitUnified& units, Component& unit, const int sda, cons
 #endif
 ///@}
 
-///@name High-level addX (Arduino + M5Unified — drives Wire / SPI / HardwareSerial)
+///@name High-level addX and Arduino helpers (Wire / SPI / HardwareSerial; addX need M5Unified)
 ///@{
 #if defined(ARDUINO)
 #if defined(__M5UNIFIED_HPP__)
@@ -406,6 +406,8 @@ inline bool addI2C(UnitUnified& units, Component& unit, const uint32_t clock = 0
 
 /*!
   @brief Add a unit on GPIO, preferring PortB and falling back to PortA
+  @param role Which pin(s) of the port the unit uses (default: Both)
+  @return True if added; false if no usable port (e.g. PortA is the internal I2C bus) or the unit could not be added
   @note When fallback to PortA, Wire.end() is called to release the pins (port_a typically shared
         with Wire). Pins not needed by the role are passed as -1 to keep the unit's adapter from
         claiming them.
@@ -481,6 +483,8 @@ inline bool beginUartSerial(HardwareSerial& serial, const uint32_t baud, const u
   @param config UartConfig enum (default `UartConfig::Default` = 8N1)
   @param rx_buffer_size RX buffer size in bytes, larger than the UART hardware FIFO (128 bytes).
   0 (default) keeps the size set on the Serial (256 bytes unless changed)
+  @return True if added; false if no usable port (e.g. PortA is the internal I2C bus) or the UART / unit could not be
+          set up
   @note Selects HardwareSerial via defaultUartSerial() based on board.
         On NanoC6 / NanoH2 fallback, M5.Ex_I2C.begin() + release() is called to flip the m5gfx
         I2C `initialized` flag so release() actually detaches the bus + restores pins.
@@ -616,6 +620,7 @@ inline bool addHatUART(UnitUnified& units, Component& unit, const uint32_t baud 
 }
 #endif  // __M5UNIFIED_HPP__
 #endif  // ARDUINO
+///@}
 
 ///@name ESP-IDF native infrastructure (cache, hooks, defaults)
 ///@{
@@ -1002,7 +1007,11 @@ inline bool addI2C(UnitUnified& units, Component& unit, const uint32_t clock = 0
     return false;
 }
 
-//! @brief Add a unit on GPIO, preferring PortB and falling back to PortA (ESP-IDF native)
+/*!
+  @brief Add a unit on GPIO, preferring PortB and falling back to PortA (ESP-IDF native)
+  @param role Which pin(s) of the port the unit uses (default: Both)
+  @return True if added; false if no usable port (e.g. PortA is the internal I2C bus) or the unit could not be added
+*/
 inline bool addGPIO(UnitUnified& units, Component& unit, const GpioRole role = GpioRole::Both)
 {
     auto p = gpioPins(role);
@@ -1019,8 +1028,12 @@ inline bool addGPIO(UnitUnified& units, Component& unit, const GpioRole role = G
 
 /*!
   @brief Add a unit on UART, preferring PortC and falling back to PortA (ESP-IDF native)
+  @param baud Baud rate (default 115200)
+  @param config UartConfig enum (default `UartConfig::Default` = 8N1)
   @param rx_buffer_size RX buffer size in bytes, larger than the UART hardware FIFO (128 bytes). 0 (default) is
   256 bytes
+  @return True if added; false if no usable port (e.g. PortA is the internal I2C bus) or the UART / unit could not be
+          set up
 */
 inline bool addUART(UnitUnified& units, Component& unit, const uint32_t baud = 115200,
                     const UartConfig config = UartConfig::Default, const size_t rx_buffer_size = 0)
