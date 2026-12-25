@@ -324,9 +324,9 @@ In the future, all connections will be made through M5HAL, eliminating the need 
 - SPI with SPI class
 - SPI with ESP-IDF SPI device handle (`spi_device_handle_t`)
 
-> **NOTE:** M5Unified is optional. M5UnitUnified builds without it, but two features are then unavailable:
+> **NOTE:** M5Unified is optional. M5UnitUnified builds without it, but these are then unavailable:
 > - I2C with I2C_Class (`M5.In_I2C` / `M5.Ex_I2C`) is enabled only when M5Unified is part of the build.
-> - The wiring helpers (`src/wiring/m5_unit_unified_wiring.hpp`) are enabled only when `<M5Unified.h>` is included before that header.
+> - The board-aware parts of the wiring helper (`src/wiring/m5_unit_unified_wiring.hpp`): the pin getters (`i2cPins()` etc.) and `addI2C()` / `addGPIO()` / `addUART()` / `addSPI()` / `addHat*()`. They are enabled only when `<M5Unified.h>` is included before that header. The helpers that take the pins or the bus from you (`i2cWire()`, `spiBus()`, `ensureI2CBus()` etc.) work without M5Unified.
 >
 > I2C through I2C_Class runs on the I2C implementation of M5GFX, which M5Unified uses.
 
