@@ -201,6 +201,12 @@ TEST(ChipCaps, I2CReleaseRestorePins)
     if (!valid_pin(sda) || !valid_pin(scl)) {
         GTEST_SKIP() << "No PortA on this board";
     }
+#if defined(LP_I2C_SDA_IOMUX_PAD)
+    // The LP I2C pads (e.g. ToughC5 PortA, the internal I2C bus) are not routed through the GPIO matrix
+    if (sda == LP_I2C_SDA_IOMUX_PAD && scl == LP_I2C_SCL_IOMUX_PAD) {
+        GTEST_SKIP() << "PortA is on the LP I2C pads";
+    }
+#endif
 
     Wire.end();
     const bool began = Wire.begin(sda, scl, I2C_FREQ);
@@ -357,6 +363,11 @@ TEST(ChipCaps, I2CWire1PinLookup)
 // (on NanoC6 the SCL pad drives the blue LED, which may flicker meanwhile)
 TEST(ChipCaps, I2CWire1LowPowerPads)
 {
+    // LP I2C is a single bus; M5Unified may already use it (e.g. ToughC5 internal I2C)
+    if ((M5.In_I2C.isEnabled() && M5.In_I2C.getPort() == LP_I2C_NUM_0) ||
+        (M5.Ex_I2C.isEnabled() && M5.Ex_I2C.getPort() == LP_I2C_NUM_0)) {
+        GTEST_SKIP() << "LP I2C is used by M5.In_I2C / M5.Ex_I2C";
+    }
     Wire1.end();
     const bool began = Wire1.begin(LP_I2C_SDA_IOMUX_PAD, LP_I2C_SCL_IOMUX_PAD, I2C_FREQ);
     EXPECT_TRUE(began);
