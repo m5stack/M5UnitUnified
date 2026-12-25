@@ -151,7 +151,7 @@ public:
       @param tx Data to send (nullptr sends 0xFF dummy bytes)
       @param rx Buffer for the received data (nullptr discards them)
       @param len Number of bytes
-      @return Error code
+      @return Error code (NOT_IMPLEMENTED if the SPI implementation does not support it)
      */
     inline m5::hal::error::error_t transferWithTransaction(const uint8_t* tx, uint8_t* rx, const size_t len)
     {
