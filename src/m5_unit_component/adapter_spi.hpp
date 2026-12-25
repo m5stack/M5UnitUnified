@@ -97,7 +97,7 @@ public:
     public:
         ESPIDFImpl(spi_device_handle_t handle, const gpio_num_t cs);
         virtual ~ESPIDFImpl();
-        ESPIDFImpl(const ESPIDFImpl&) = delete;
+        ESPIDFImpl(const ESPIDFImpl&)            = delete;
         ESPIDFImpl& operator=(const ESPIDFImpl&) = delete;
         virtual void beginTransaction() override;
         virtual void endTransaction() override;
