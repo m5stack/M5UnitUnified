@@ -11,11 +11,13 @@
 #include "adapter_spi.hpp"
 #if defined(ESP_PLATFORM)
 #include <driver/gpio.h>
+#include <esp_heap_caps.h>
 #include <freertos/FreeRTOS.h>
 #endif
 #include <M5HAL.hpp>
 #include <M5Utility.hpp>
 #include <cassert>
+#include <cstring>
 
 namespace m5 {
 namespace unit {
@@ -149,12 +151,8 @@ m5::hal::error::error_t to_spi_error(const esp_err_t err)
     }
 }
 
-// 0xFF dummy bytes sent on reads (matches Arduino transferBytes(nullptr, ...)); sized for one do_transmit chunk
-constexpr uint8_t dummy_tx[64] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-                                  0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-                                  0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-                                  0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-                                  0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+// Max bytes per transaction for transfers over 4 bytes (one SPI FIFO)
+constexpr size_t chunk_size{64};
 }  // namespace
 
 AdapterSPI::ESPIDFImpl::ESPIDFImpl(spi_device_handle_t handle, const gpio_num_t cs)
@@ -164,6 +162,11 @@ AdapterSPI::ESPIDFImpl::ESPIDFImpl(spi_device_handle_t handle, const gpio_num_t 
         gpio_set_level(_cs, 1);  // Latch high before enabling output to avoid a low glitch
         gpio_set_direction(_cs, GPIO_MODE_OUTPUT);
     }
+}
+
+AdapterSPI::ESPIDFImpl::~ESPIDFImpl()
+{
+    heap_caps_free(_dma_buf);
 }
 
 void AdapterSPI::ESPIDFImpl::beginTransaction()
@@ -198,7 +201,7 @@ m5::hal::error::error_t AdapterSPI::ESPIDFImpl::do_transmit(const uint8_t* tx, u
     uint8_t* rp       = rx;
     size_t remain     = len;
     while (remain) {
-        const size_t n = (remain > sizeof(dummy_tx)) ? sizeof(dummy_tx) : remain;
+        const size_t n = (remain > chunk_size) ? chunk_size : remain;
         spi_transaction_t t{};
         t.length = n * 8;  // In bits
         if (n <= 4) {
@@ -208,17 +211,34 @@ m5::hal::error::error_t AdapterSPI::ESPIDFImpl::do_transmit(const uint8_t* tx, u
                 t.tx_data[i] = tp ? tp[i] : 0xFF;  // Send 0xFF dummy on read (matches Arduino)
             }
         } else {
-            // 4 < n <= 64: FIFO via DMA-disabled bus accepts stack buffers
-            t.tx_buffer = tp ? tp : dummy_tx;  // The driver would send zeros for nullptr
-            t.rx_buffer = rp;
+            // Through our own DMA-capable buffers: the ESP32 DMA writes whole words, so passing an rx buffer whose
+            // length is not a multiple of 4 would let it write past the end (the driver checks only the address)
+            if (!_dma_buf) {
+                _dma_buf = static_cast<uint8_t*>(heap_caps_malloc(chunk_size * 2, MALLOC_CAP_DMA));
+                if (!_dma_buf) {
+                    M5_LIB_LOGE("Failed to allocate the SPI transfer buffer");
+                    return m5::hal::error::error_t::UNKNOWN_ERROR;
+                }
+            }
+            if (tp) {
+                std::memcpy(_dma_buf, tp, n);
+            } else {
+                std::memset(_dma_buf, 0xFF, n);  // Send 0xFF dummy on read (matches Arduino)
+            }
+            t.tx_buffer = _dma_buf;
+            t.rx_buffer = rp ? _dma_buf + chunk_size : nullptr;
         }
         const esp_err_t err = spi_device_polling_transmit(_handle, &t);
         if (err != ESP_OK) {
             return to_spi_error(err);
         }
-        if (n <= 4 && rp) {
-            for (size_t i = 0; i < n; ++i) {
-                rp[i] = t.rx_data[i];
+        if (rp) {
+            if (n <= 4) {
+                for (size_t i = 0; i < n; ++i) {
+                    rp[i] = t.rx_data[i];
+                }
+            } else {
+                std::memcpy(rp, _dma_buf + chunk_size, n);
             }
         }
         if (tp) {

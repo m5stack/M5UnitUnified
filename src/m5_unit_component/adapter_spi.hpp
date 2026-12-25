@@ -92,9 +92,13 @@ public:
 #endif
 
 #if defined(ESP_PLATFORM)
+    // Not thread-safe: use one adapter from one task (other devices on the bus are arbitrated by the driver bus lock)
     class ESPIDFImpl : public SPIImpl {
     public:
         ESPIDFImpl(spi_device_handle_t handle, const gpio_num_t cs);
+        virtual ~ESPIDFImpl();
+        ESPIDFImpl(const ESPIDFImpl&) = delete;
+        ESPIDFImpl& operator=(const ESPIDFImpl&) = delete;
         virtual void beginTransaction() override;
         virtual void endTransaction() override;
         virtual m5::hal::error::error_t readWithTransaction(uint8_t* data, const size_t len) override;
@@ -112,6 +116,7 @@ public:
 
     private:
         spi_device_handle_t _handle{};
+        uint8_t* _dma_buf{};  // DMA-capable tx (first half) / rx (second half) for transfers over 4 bytes
         bool _in_transaction{false};
     };
 #endif
