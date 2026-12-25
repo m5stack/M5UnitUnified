@@ -54,6 +54,11 @@ public:
         virtual void endTransaction()
         {
         }
+        virtual m5::hal::error::error_t transferWithTransaction(const uint8_t* /*tx*/, uint8_t* /*rx*/,
+                                                                const size_t /*len*/)
+        {
+            return m5::hal::error::error_t::NOT_IMPLEMENTED;
+        }
 
     protected:
         gpio_num_t _cs{GPIO_NUM_NC};
@@ -76,6 +81,8 @@ public:
                                                              const uint32_t stop) override;
         virtual m5::hal::error::error_t writeWithTransaction(const uint16_t reg, const uint8_t* data, const size_t len,
                                                              const uint32_t stop) override;
+        virtual m5::hal::error::error_t transferWithTransaction(const uint8_t* tx, uint8_t* rx,
+                                                                const size_t len) override;
 
     protected:
         SPIClass* _spi{};
@@ -85,9 +92,13 @@ public:
 #endif
 
 #if defined(ESP_PLATFORM)
+    // Not thread-safe: use one adapter from one task (other devices on the bus are arbitrated by the driver bus lock)
     class ESPIDFImpl : public SPIImpl {
     public:
         ESPIDFImpl(spi_device_handle_t handle, const gpio_num_t cs);
+        virtual ~ESPIDFImpl();
+        ESPIDFImpl(const ESPIDFImpl&)            = delete;
+        ESPIDFImpl& operator=(const ESPIDFImpl&) = delete;
         virtual void beginTransaction() override;
         virtual void endTransaction() override;
         virtual m5::hal::error::error_t readWithTransaction(uint8_t* data, const size_t len) override;
@@ -97,12 +108,15 @@ public:
                                                              const uint32_t stop) override;
         virtual m5::hal::error::error_t writeWithTransaction(const uint16_t reg, const uint8_t* data, const size_t len,
                                                              const uint32_t stop) override;
+        virtual m5::hal::error::error_t transferWithTransaction(const uint8_t* tx, uint8_t* rx,
+                                                                const size_t len) override;
 
     protected:
         m5::hal::error::error_t do_transmit(const uint8_t* tx, uint8_t* rx, const size_t len);
 
     private:
         spi_device_handle_t _handle{};
+        uint8_t* _dma_buf{};  // DMA-capable tx (first half) / rx (second half) for transfers over 4 bytes
         bool _in_transaction{false};
     };
 #endif
@@ -135,6 +149,18 @@ public:
     inline virtual void endTransaction() override
     {
         impl()->endTransaction();
+    }
+
+    /*!
+      @brief Full-duplex transfer (call between beginTransaction and endTransaction)
+      @param tx Data to send (nullptr sends 0xFF dummy bytes)
+      @param rx Buffer for the received data (nullptr discards them)
+      @param len Number of bytes
+      @return Error code (NOT_IMPLEMENTED if the SPI implementation does not support it)
+     */
+    inline m5::hal::error::error_t transferWithTransaction(const uint8_t* tx, uint8_t* rx, const size_t len)
+    {
+        return impl()->transferWithTransaction(tx, rx, len);
     }
 
 protected:

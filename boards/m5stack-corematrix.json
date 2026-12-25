@@ -1,0 +1,47 @@
+{
+    "build": {
+        "arduino": {
+            "partitions": "default_16MB.csv",
+            "memory_type": "qio_qspi"
+        },
+        "core": "esp32",
+        "extra_flags": [
+            "-DARDUINO_M5STACK_COREMATRIX",
+            "-DBOARD_HAS_PSRAM",
+            "-DARDUINO_USB_CDC_ON_BOOT=1",
+            "-DARDUINO_USB_MODE=1"
+        ],
+        "f_cpu": "160000000L",
+        "f_flash": "80000000L",
+        "flash_mode": "qio",
+        "psram_type": "qio",
+        "mcu": "esp32c61",
+        "variant": "esp32c61"
+    },
+    "connectivity": [
+        "bluetooth",
+        "wifi"
+    ],
+    "debug": {
+        "openocd_target": "esp32c61.cfg"
+    },
+    "frameworks": [
+        "arduino",
+        "espidf"
+    ],
+    "name": "M5Stack CoreMatrix",
+    "upload": {
+        "flash_size": "16MB",
+        "maximum_ram_size": 327680,
+        "maximum_size": 16777216,
+        "require_upload_port": true,
+        "speed": 460800
+    },
+    "espidf": {
+        "custom_sdkconfig": [
+            "CONFIG_IDF_TARGET=\"esp32c61\""
+        ]
+    },
+    "url": "https://docs.m5stack.com/en/core/CoreMatrix",
+    "vendor": "M5Stack"
+}

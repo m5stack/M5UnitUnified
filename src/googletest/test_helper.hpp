@@ -11,11 +11,15 @@
 #ifndef M5_UNIT_COMPONENT_GOOGLETEST_HELPER_HPP
 #define M5_UNIT_COMPONENT_GOOGLETEST_HELPER_HPP
 
-#include <M5Utility.hpp>
 #include <algorithm>
 #include <cstdint>
 #include <numeric>
+#include <type_traits>
 #include <vector>
+
+#include <M5Utility.hpp>
+
+#include "../M5UnitComponent.hpp"
 
 namespace m5 {
 namespace unit {

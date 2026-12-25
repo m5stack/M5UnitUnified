@@ -194,11 +194,26 @@ inline I2CPins i2cPins(const NessoPort nesso = NessoPort::PortB)
 }
 
 /*!
+  @brief Whether the PortA pins are the internal I2C pins (one shared bus)
+  @return True if the PortA pins are the internal I2C pins (e.g. Core, ToughC5, CoreMatrix)
+  @note Using such a PortA as GPIO / UART would cut off the internal devices (PMIC, IO expander, IMU...).
+*/
+inline bool portASharesInternalI2C()
+{
+    const int8_t a1  = M5.getPin(m5::pin_name_t::port_a_pin1);
+    const int8_t a2  = M5.getPin(m5::pin_name_t::port_a_pin2);
+    const int8_t sda = M5.getPin(m5::pin_name_t::in_i2c_sda);
+    const int8_t scl = M5.getPin(m5::pin_name_t::in_i2c_scl);
+    return a1 >= 0 && a2 >= 0 && ((a1 == scl && a2 == sda) || (a1 == sda && a2 == scl));
+}
+
+/*!
   @brief Choose GPIO pins (rx, tx) for the role; PortB preferred, PortA fallback.
   @param role Which pin(s) of the port the unit uses (default: Both)
   @return GpioPinPair { rx, tx, fallback_a }
   @note Pure: does NOT call Wire.end(). The caller (addGPIO) is responsible for the side effect
         when fallback_a is true (port_a pins typically shared with Wire).
+  @note No fallback when PortA is the internal I2C bus (portASharesInternalI2C()): the needed pins are -1.
 */
 inline GpioPinPair gpioPins(const GpioRole role = GpioRole::Both)
 {
@@ -207,7 +222,7 @@ inline GpioPinPair gpioPins(const GpioRole role = GpioRole::Both)
     const bool need_rx_fb = (role != GpioRole::OutOnly && rx < 0);
     const bool need_tx_fb = (role != GpioRole::InOnly && tx < 0);
     bool fb               = false;
-    if (need_rx_fb || need_tx_fb) {
+    if ((need_rx_fb || need_tx_fb) && !portASharesInternalI2C()) {
         fb = true;
         rx = (role == GpioRole::OutOnly) ? -1 : M5.getPin(m5::pin_name_t::port_a_pin1);
         tx = (role == GpioRole::InOnly) ? -1 : M5.getPin(m5::pin_name_t::port_a_pin2);
@@ -220,13 +235,14 @@ inline GpioPinPair gpioPins(const GpioRole role = GpioRole::Both)
   @return UartPinPair { rx, tx, fallback_a }
   @note Pure: does NOT release Ex_I2C on NanoC6/NanoH2. The caller (addUART) handles that side
         effect when fallback_a is true on those boards.
+  @note No fallback when PortA is the internal I2C bus (portASharesInternalI2C()): the missing pin(s) stay -1.
 */
 inline UartPinPair uartPins()
 {
     int rx  = M5.getPin(m5::pin_name_t::port_c_rxd);
     int tx  = M5.getPin(m5::pin_name_t::port_c_txd);
     bool fb = false;
-    if (rx < 0 || tx < 0) {
+    if ((rx < 0 || tx < 0) && !portASharesInternalI2C()) {
         fb = true;
         rx = M5.getPin(m5::pin_name_t::port_a_pin1);
         tx = M5.getPin(m5::pin_name_t::port_a_pin2);
@@ -354,9 +370,10 @@ inline bool i2cSoftware(UnitUnified& units, Component& unit, const int sda, cons
 #endif
 ///@}
 
-///@name High-level addX (Arduino only — drives Wire / SPI / HardwareSerial)
+///@name High-level addX and Arduino helpers (Wire / SPI / HardwareSerial; addX need M5Unified)
 ///@{
 #if defined(ARDUINO)
+#if defined(__M5UNIFIED_HPP__)
 /*!
   @brief Add a unit on the board's default I2C, picking the right backend automatically
   @param nesso NessoN1 only: PortB (default) -> SoftwareI2C, PortA -> Wire (QWIIC)
@@ -389,6 +406,8 @@ inline bool addI2C(UnitUnified& units, Component& unit, const uint32_t clock = 0
 
 /*!
   @brief Add a unit on GPIO, preferring PortB and falling back to PortA
+  @param role Which pin(s) of the port the unit uses (default: Both)
+  @return True if added; false if no usable port (e.g. PortA is the internal I2C bus) or the unit could not be added
   @note When fallback to PortA, Wire.end() is called to release the pins (port_a typically shared
         with Wire). Pins not needed by the role are passed as -1 to keep the unit's adapter from
         claiming them.
@@ -396,12 +415,17 @@ inline bool addI2C(UnitUnified& units, Component& unit, const uint32_t clock = 0
 inline bool addGPIO(UnitUnified& units, Component& unit, const GpioRole role = GpioRole::Both)
 {
     const auto p = gpioPins(role);
+    if ((role != GpioRole::OutOnly && p.rx < 0) || (role != GpioRole::InOnly && p.tx < 0)) {
+        M5_LIB_LOGE("wiring: no GPIO port available (rx=%d tx=%d role=%d)", (int)p.rx, (int)p.tx, (int)role);
+        return false;
+    }
     if (p.fallback_a) {
         Wire.end();
     }
     M5_LIB_LOGI("wiring: GPIO rx=%d tx=%d role=%d fallback_a=%d", (int)p.rx, (int)p.tx, (int)role, (int)p.fallback_a);
     return units.add(unit, p.rx, p.tx);
 }
+#endif  // __M5UNIFIED_HPP__
 
 //! @brief Map UartConfig to Arduino's SERIAL_* uint32_t value
 inline uint32_t toArduinoSerialConfig(const UartConfig c)
@@ -452,12 +476,15 @@ inline bool beginUartSerial(HardwareSerial& serial, const uint32_t baud, const u
     return true;
 }
 
+#if defined(__M5UNIFIED_HPP__)
 /*!
   @brief Add a unit on the board's default UART, preferring PortC and falling back to PortA
   @param baud Baud rate (default 115200)
   @param config UartConfig enum (default `UartConfig::Default` = 8N1)
   @param rx_buffer_size RX buffer size in bytes, larger than the UART hardware FIFO (128 bytes).
   0 (default) keeps the size set on the Serial (256 bytes unless changed)
+  @return True if added; false if no usable port (e.g. PortA is the internal I2C bus) or the UART / unit could not be
+          set up
   @note Selects HardwareSerial via defaultUartSerial() based on board.
         On NanoC6 / NanoH2 fallback, M5.Ex_I2C.begin() + release() is called to flip the m5gfx
         I2C `initialized` flag so release() actually detaches the bus + restores pins.
@@ -468,6 +495,10 @@ inline bool addUART(UnitUnified& units, Component& unit, const uint32_t baud = 1
     HardwareSerial& serial = defaultUartSerial();
     const uint32_t cfg     = toArduinoSerialConfig(config);
     const auto p           = uartPins();
+    if (p.rx < 0 || p.tx < 0) {
+        M5_LIB_LOGE("wiring: no UART port available (rx=%d tx=%d)", (int)p.rx, (int)p.tx);
+        return false;
+    }
     if (p.fallback_a) {
         const auto b = M5.getBoard();
         if (b == m5::board_t::board_M5NanoC6 || b == m5::board_t::board_M5NanoH2) {
@@ -482,6 +513,7 @@ inline bool addUART(UnitUnified& units, Component& unit, const uint32_t baud = 1
                 (unsigned long)baud, (unsigned long)cfg, (int)p.fallback_a);
     return beginUartSerial(serial, baud, cfg, p.rx, p.tx, rx_buffer_size) && units.add(unit, serial);
 }
+#endif  // __M5UNIFIED_HPP__
 
 //! @brief Add a unit on an already-begun SPI bus (CS is taken from the unit ctor / address)
 inline bool spiBus(UnitUnified& units, Component& unit, SPIClass& spi, const SPISettings& settings)
@@ -490,6 +522,7 @@ inline bool spiBus(UnitUnified& units, Component& unit, SPIClass& spi, const SPI
     return units.add(unit, spi, settings);
 }
 
+#if defined(__M5UNIFIED_HPP__)
 /*!
   @brief Add a unit on the board's shared SD/SPI bus, beginning it on demand
   @param clock_hz SPI clock in Hz
@@ -585,7 +618,9 @@ inline bool addHatUART(UnitUnified& units, Component& unit, const uint32_t baud 
                 (int)p.tx, (unsigned long)baud, (unsigned long)cfg);
     return beginUartSerial(serial, baud, cfg, p.rx, p.tx, rx_buffer_size) && units.add(unit, serial);
 }
+#endif  // __M5UNIFIED_HPP__
 #endif  // ARDUINO
+///@}
 
 ///@name ESP-IDF native infrastructure (cache, hooks, defaults)
 ///@{
@@ -733,11 +768,11 @@ inline bool ensureI2CLegacyDriver(const i2c_port_t port, const gpio_num_t sda, c
     if (install_err == ESP_OK) {
         // Freshly installed by us: configure pins and timing.
         i2c_config_t conf{};
-        conf.mode = I2C_MODE_MASTER;
-        conf.sda_io_num = sda;
-        conf.scl_io_num = scl;
-        conf.sda_pullup_en = true;
-        conf.scl_pullup_en = true;
+        conf.mode             = I2C_MODE_MASTER;
+        conf.sda_io_num       = sda;
+        conf.scl_io_num       = scl;
+        conf.sda_pullup_en    = true;
+        conf.scl_pullup_en    = true;
         conf.master.clk_speed = clock;
         if (i2c_param_config(port, &conf) != ESP_OK) {
             M5_LIB_LOGE("wiring: legacy i2c param_config failed port=%d sda=%d scl=%d", (int)port, (int)sda, (int)scl);
@@ -972,12 +1007,20 @@ inline bool addI2C(UnitUnified& units, Component& unit, const uint32_t clock = 0
     return false;
 }
 
-//! @brief Add a unit on GPIO, preferring PortB and falling back to PortA (ESP-IDF native)
+/*!
+  @brief Add a unit on GPIO, preferring PortB and falling back to PortA (ESP-IDF native)
+  @param role Which pin(s) of the port the unit uses (default: Both)
+  @return True if added; false if no usable port (e.g. PortA is the internal I2C bus) or the unit could not be added
+*/
 inline bool addGPIO(UnitUnified& units, Component& unit, const GpioRole role = GpioRole::Both)
 {
     auto p = gpioPins(role);
     if (role == GpioRole::OutOnly) p.rx = -1;
     if (role == GpioRole::InOnly) p.tx = -1;
+    if ((role != GpioRole::OutOnly && p.rx < 0) || (role != GpioRole::InOnly && p.tx < 0)) {
+        M5_LIB_LOGE("wiring(ESP-IDF): no GPIO port available (rx=%d tx=%d role=%d)", (int)p.rx, (int)p.tx, (int)role);
+        return false;
+    }
     M5_LIB_LOGI("wiring(ESP-IDF): GPIO rx=%d tx=%d role=%d fallback_a=%d", (int)p.rx, (int)p.tx, (int)role,
                 (int)p.fallback_a);
     return units.add(unit, p.rx, p.tx);
@@ -985,13 +1028,21 @@ inline bool addGPIO(UnitUnified& units, Component& unit, const GpioRole role = G
 
 /*!
   @brief Add a unit on UART, preferring PortC and falling back to PortA (ESP-IDF native)
+  @param baud Baud rate (default 115200)
+  @param config UartConfig enum (default `UartConfig::Default` = 8N1)
   @param rx_buffer_size RX buffer size in bytes, larger than the UART hardware FIFO (128 bytes). 0 (default) is
   256 bytes
+  @return True if added; false if no usable port (e.g. PortA is the internal I2C bus) or the UART / unit could not be
+          set up
 */
 inline bool addUART(UnitUnified& units, Component& unit, const uint32_t baud = 115200,
                     const UartConfig config = UartConfig::Default, const size_t rx_buffer_size = 0)
 {
     const auto pins = uartPins();
+    if (pins.rx < 0 || pins.tx < 0) {
+        M5_LIB_LOGE("wiring(ESP-IDF): no UART port available (rx=%d tx=%d)", (int)pins.rx, (int)pins.tx);
+        return false;
+    }
     M5_LIB_LOGI("wiring(ESP-IDF): UART rx=%d tx=%d baud=%u fallback_a=%d", (int)pins.rx, (int)pins.tx, (unsigned)baud,
                 (int)pins.fallback_a);
     auto port =

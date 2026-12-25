@@ -6,7 +6,7 @@
 Library for M5Stack Series and M5Unit Series
 
 ## Overview
-M5UnitUnified is a library for unified handling of various M5 units products.
+M5UnitUnified is a library for unified handling of various M5 unit products.
 
 ### Unified APIs
 Each unit's external library has its own API design.  
@@ -37,6 +37,24 @@ Dependent M5UnitUnified related libraries will be downloaded automatically.
 lib_deps= m5stack/M5Unit-foo ; Unit to be used
 ```
 Dependent M5UnitUnified related libraries will be downloaded automatically.
+
+#### CoreMatrix (ESP32-C61)
+To use the library on CoreMatrix with pioarduino 55.03.x, add `-march=rv32imac_zicsr_zifencei -mabi=ilp32` to the compile,
+assemble and link flags (see [pio_c61_project/c61_march.py](pio_c61_project/c61_march.py)). Without it, the firmware stops with
+`Illegal instruction` right after boot. pioarduino 61.04.00 or later does not need it.
+
+The CoreMatrix test envs of this repository are in [pio_c61_project](pio_c61_project), not in the root `platformio.ini`.
+pioarduino builds the ESP32-C61 Arduino libraries with ESP-IDF, which uses the `CMakeLists.txt` of the project directory
+and deletes it afterwards, and the root has the `CMakeLists.txt` of this library (ESP-IDF component).
+
+```sh
+pio test -d pio_c61_project -e test_CoreMatrix
+```
+
+In VSCode, open `pio_c61_project` (or add it to the workspace).
+
+> [!NOTE]
+> This is a temporary setup for the current pioarduino (55.03.x) and may change in a future release.
 
 
 ## How to use
@@ -289,6 +307,7 @@ void loop() {
 - ESP-IDF native (5.1 or later)
 
 > **NOTE:** The ESP-IDF native build targets ESP-IDF **5.1 or later** (5.x and 6.x).
+> ESP32-P4 requires ESP-IDF **5.3 or later**, and ESP32-C5 / ESP32-C61 require ESP-IDF **5.5 or later**.
 > On NessoN1, `wiring::addHatI2C` uses the HatPort, which is the ESP32-C6 LP I2C. This requires ESP-IDF **5.3 or later** for the ESP-IDF native build, and Arduino-ESP32 **3.2 or later** for Arduino.
 
 In the future, all connections will be made through M5HAL, eliminating the need to use Wire class etc. directly.

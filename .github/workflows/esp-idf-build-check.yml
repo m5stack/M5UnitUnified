@@ -64,41 +64,29 @@ jobs:
           - v5.5.4
           - v6.1
 
-        # esp32 covers the version axis; the other chips run on the latest 5.x
-        # and 6.x only (see include below)
+        # Every chip runs every version boundary, except where the chip is not
+        # supported yet (see exclude below)
+        # - esp32c6 / esp32h2 / esp32c3 / esp32c5 / esp32c61: single core (the CONFIG_FREERTOS_UNICORE paths)
+        # - esp32c3: ADC2 has 1 of 5 channel slots (ADC channel lookup)
+        # - esp32c5: LP UART counted in SOC_UART_NUM
+        # - esp32c61: no RMT, func_in_sel register field
+        # - esp32s2 is not supported: M5Unified / M5GFX do not support it. Re-enable when they do
         target:
           - esp32
+          - esp32s3
+          - esp32c3
+          - esp32c5
+          - esp32c6
+          - esp32c61
+          - esp32h2
+          - esp32p4
 
-        include:
-          # Single core (the CONFIG_FREERTOS_UNICORE paths) and P4
-          - target: esp32c6
-            idf: v5.5.4
-          - target: esp32h2
-            idf: v5.5.4
-          - target: esp32s3
-            idf: v5.5.4
-          - target: esp32p4
-            idf: v5.5.4
-          - target: esp32c6
-            idf: v6.1
-          - target: esp32p4
-            idf: v6.1
-          # ESP32-C3: ADC2 has 1 of 5 channel slots (ADC channel lookup)
-          - target: esp32c3
-            idf: v5.5.4
-          # ESP32-S2 is not supported: M5Unified / M5GFX do not support it. Re-enable when they do
-#          - target: esp32s2
-#            idf: v5.5.4
-          # ESP32-C5 (supported from v5.5): LP UART counted in SOC_UART_NUM
-          - target: esp32c5
-            idf: v5.5.4
-          - target: esp32c5
-            idf: v6.1
-          # ESP32-C61 (supported from v5.5): no RMT, func_in_sel register field
-          - target: esp32c61
-            idf: v5.5.4
-          - target: esp32c61
-            idf: v6.1
+        exclude:
+          - {target: esp32c5, idf: v5.1.7}  # C5 is supported from IDF 5.5
+          - {target: esp32c5, idf: v5.4.4}
+          - {target: esp32c61, idf: v5.1.7}  # C61 is supported from IDF 5.5.2
+          - {target: esp32c61, idf: v5.4.4}
+          - {target: esp32p4, idf: v5.1.7}  # P4 is supported from IDF 5.3
 
     steps:
       - name: Checkout

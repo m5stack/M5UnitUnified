@@ -45,6 +45,20 @@ static bool add_with_spi(UnitUnified& units, Component& u)
     return m5::unit::wiring::spiBus(units, u, SPI, settings);
 }
 
+// Boards without PortB / PortC whose PortA is the internal I2C bus have no GPIO / UART port:
+// addGPIO() / addUART() must fail there instead of taking the internal I2C pins
+static bool has_gpio_port()
+{
+    const auto p = m5::unit::wiring::gpioPins();
+    return p.rx >= 0 && p.tx >= 0;
+}
+
+static bool has_uart_port()
+{
+    const auto p = m5::unit::wiring::uartPins();
+    return p.rx >= 0 && p.tx >= 0;
+}
+
 // Test: I2C unit add/begin/update lifecycle (success path)
 TEST(Component, Update)
 {
@@ -152,8 +166,13 @@ TEST(Component, AddGPIO)
     UnitDummyGPIO u;
     EXPECT_TRUE(u.canAccessGPIO());
     EXPECT_EQ(u.adapter()->type(), Adapter::Type::Unknown);
-    EXPECT_TRUE(add_with_gpio(units, u));
-    EXPECT_EQ(u.adapter()->type(), Adapter::Type::GPIO);
+    if (has_gpio_port()) {
+        EXPECT_TRUE(add_with_gpio(units, u));
+        EXPECT_EQ(u.adapter()->type(), Adapter::Type::GPIO);
+    } else {
+        EXPECT_FALSE(add_with_gpio(units, u));
+        EXPECT_EQ(u.adapter()->type(), Adapter::Type::Unknown);
+    }
 }
 
 // Test: UART unit add success
@@ -163,8 +182,13 @@ TEST(Component, AddUART)
     UnitDummyUART u;
     EXPECT_TRUE(u.canAccessUART());
     EXPECT_EQ(u.adapter()->type(), Adapter::Type::Unknown);
-    EXPECT_TRUE(add_with_uart(units, u));
-    EXPECT_EQ(u.adapter()->type(), Adapter::Type::UART);
+    if (has_uart_port()) {
+        EXPECT_TRUE(add_with_uart(units, u));
+        EXPECT_EQ(u.adapter()->type(), Adapter::Type::UART);
+    } else {
+        EXPECT_FALSE(add_with_uart(units, u));
+        EXPECT_EQ(u.adapter()->type(), Adapter::Type::Unknown);
+    }
 }
 
 // Test: SPI unit add success
@@ -276,7 +300,7 @@ TEST(Component, CombinedAccessMultiBus)
         EXPECT_FALSE(add_with_uart(units, u));
     }
 
-    // All-access unit should succeed on everything
+    // All-access unit should succeed on everything the board has a port for
     {
         UnitUnified units;
         UnitDummyAll u;
@@ -285,12 +309,12 @@ TEST(Component, CombinedAccessMultiBus)
     {
         UnitUnified units;
         UnitDummyAll u;
-        EXPECT_TRUE(add_with_gpio(units, u));
+        EXPECT_EQ(add_with_gpio(units, u), has_gpio_port());
     }
     {
         UnitUnified units;
         UnitDummyAll u;
-        EXPECT_TRUE(add_with_uart(units, u));
+        EXPECT_EQ(add_with_uart(units, u), has_uart_port());
     }
     {
         UnitUnified units;
@@ -437,4 +461,35 @@ TEST(Wiring, AddUARTRxBufferSize)
 
     serial.end();
     serial.setRxBufferSize(256);
+}
+
+// Test: PortA is not borrowed for GPIO / UART when it is the internal I2C bus
+TEST(Wiring, NoFallbackToInternalI2C)
+{
+    // Boards whose PortA pins are the internal I2C pins: the rows of M5Unified (0.3.2) _pin_table_i2c_ex_in
+    // whose In and Ex pins are the same. Add a board here when M5Unified adds one.
+    const auto board  = M5.getBoard();
+    const bool shared = board == m5::board_t::board_M5Stack || board == m5::board_t::board_ArduinoNessoN1 ||
+                        board == m5::board_t::board_M5CoreMatrix || board == m5::board_t::board_M5ToughC5;
+    EXPECT_EQ(m5::unit::wiring::portASharesInternalI2C(), shared);
+
+    const int8_t sda  = M5.getPin(m5::pin_name_t::in_i2c_sda);
+    const int8_t scl  = M5.getPin(m5::pin_name_t::in_i2c_scl);
+    auto not_internal = [sda, scl](const int8_t pin) { return pin < 0 || (pin != sda && pin != scl); };
+
+    using m5::unit::wiring::GpioRole;
+    for (const auto role : {GpioRole::Both, GpioRole::InOnly, GpioRole::OutOnly}) {
+        const auto g = m5::unit::wiring::gpioPins(role);
+        EXPECT_TRUE(not_internal(g.rx)) << "role " << static_cast<int>(role);
+        EXPECT_TRUE(not_internal(g.tx)) << "role " << static_cast<int>(role);
+        if (shared) {
+            EXPECT_FALSE(g.fallback_a) << "role " << static_cast<int>(role);
+        }
+    }
+    const auto u = m5::unit::wiring::uartPins();
+    EXPECT_TRUE(not_internal(u.rx));
+    EXPECT_TRUE(not_internal(u.tx));
+    if (shared) {
+        EXPECT_FALSE(u.fallback_a);
+    }
 }
