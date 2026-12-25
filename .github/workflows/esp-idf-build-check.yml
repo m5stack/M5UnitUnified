@@ -116,6 +116,7 @@ jobs:
 
     strategy:
       fail-fast: false
+      max-parallel: 20
       matrix:
         idf:
           - v5.5.4
