@@ -132,7 +132,7 @@ public:
     UnitNoMove() : Component(DUMMY_I2C_ADDR)
     {
     }
-    UnitNoMove(UnitNoMove&&) = delete;
+    UnitNoMove(UnitNoMove&&)            = delete;
     UnitNoMove& operator=(UnitNoMove&&) = delete;
 };
 const char UnitNoMove::name[] = "UnitNoMove";
@@ -153,7 +153,7 @@ public:
     UnitSelfMove& operator=(UnitSelfMove&& o) noexcept
     {
         Component::operator=(std::move(o));
-        self               = this;
+        self = this;
         return *this;
     }
     UnitSelfMove* self{};
