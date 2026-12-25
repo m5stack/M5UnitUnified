@@ -196,15 +196,19 @@ TEST(ChipCaps, I2CWirePinLookup)
 // including the input routing that releasePins() feeds a constant high
 TEST(ChipCaps, I2CReleaseRestorePins)
 {
-    const int sda = M5.getPin(m5::pin_name_t::port_a_sda);
-    const int scl = M5.getPin(m5::pin_name_t::port_a_scl);
+    int sda = M5.getPin(m5::pin_name_t::port_a_sda);
+    int scl = M5.getPin(m5::pin_name_t::port_a_scl);
     if (!valid_pin(sda) || !valid_pin(scl)) {
         GTEST_SKIP() << "No PortA on this board";
     }
-#if defined(LP_I2C_SDA_IOMUX_PAD)
-    // The LP I2C pads (e.g. ToughC5 PortA, the internal I2C bus) are not routed through the GPIO matrix
-    if (sda == LP_I2C_SDA_IOMUX_PAD && scl == LP_I2C_SCL_IOMUX_PAD) {
-        GTEST_SKIP() << "PortA is on the LP I2C pads";
+#if SOC_LP_I2C_SUPPORTED
+    // PortA may share the internal I2C bus held by LP I2C (e.g. ToughC5); taking it for HP I2C0 would
+    // disturb M5.In_I2C / M5.Ex_I2C, so use free port pins instead
+    if ((M5.In_I2C.isEnabled() && M5.In_I2C.getPort() == LP_I2C_NUM_0 && M5.In_I2C.getSDA() == sda) ||
+        (M5.Ex_I2C.isEnabled() && M5.Ex_I2C.getPort() == LP_I2C_NUM_0 && M5.Ex_I2C.getSDA() == sda)) {
+        if (!pick_output_pin_pair(sda, scl)) {
+            GTEST_SKIP() << "PortA is held by LP I2C and no output-capable free port pins";
+        }
     }
 #endif
 
