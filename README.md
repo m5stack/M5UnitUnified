@@ -6,7 +6,7 @@
 Library for M5Stack Series and M5Unit Series
 
 ## Overview
-M5UnitUnified is a library for unified handling of various M5 units products.
+M5UnitUnified is a library for unified handling of various M5 unit products.
 
 ### Unified APIs
 Each unit's external library has its own API design.  

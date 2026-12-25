@@ -1,6 +1,6 @@
 {
     "name": "M5UnitUnified",
-    "description": "M5UnitUnified is a library for unified handling of various M5 units products.",
+    "description": "M5UnitUnified is a library for unified handling of various M5 unit products.",
     "keywords": "m5stack, m5unitunified, unit, i2c, gpio, uart, spi, sensor, hal",
     "authors": {
         "name": "M5Stack",
