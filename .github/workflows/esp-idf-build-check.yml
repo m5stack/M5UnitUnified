@@ -57,11 +57,11 @@ jobs:
       matrix:
         # Version boundaries: v5.1.7 legacy driver (v5.0.x is excluded because
         # M5GFX needs esp_mm, added in v5.1), v5.4.4 new driver/*_master.h
-        # generation, v5.5.4 latest 5.x, v6.1 latest 6.x
+        # generation, v5.5.7 latest 5.x, v6.1 latest 6.x
         idf:
           - v5.1.7
           - v5.4.4
-          - v5.5.4
+          - v5.5.7
           - v6.1
 
         # Every chip runs every version boundary, except where the chip is not
@@ -119,7 +119,7 @@ jobs:
       max-parallel: 20
       matrix:
         idf:
-          - v5.5.4
+          - v5.5.7
           - v6.1
 
     steps:
