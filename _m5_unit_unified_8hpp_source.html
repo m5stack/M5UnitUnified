@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5UnitUnified<span id="projectnumber">&#160;0.6.5 git rev:e4a7601</span>
+   <div id="projectname">M5UnitUnified<span id="projectnumber">&#160;0.6.6 git rev:99932a4</span>
    </div>
   </td>
  </tr>
@@ -168,32 +168,32 @@ $(function(){initNavTree('_m5_unit_unified_8hpp_source.html',''); initResizable(
 <div class="line"><a id="l00171" name="l00171"></a><span class="lineno"><a class="line" href="classm5_1_1unit_1_1_unit_unified.html#a50ca997b7e43e9b6cb11dac3d58555c7">  171</a></span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#a50ca997b7e43e9b6cb11dac3d58555c7">add</a>(<a class="code hl_class" href="classm5_1_1unit_1_1_component.html">Component</a>&amp; u, SPIClass&amp; spi, <span class="keyword">const</span> SPISettings&amp; settings);</div>
 <div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span><span class="preprocessor">#if defined(ESP_PLATFORM) || defined(DOXYGEN_PROCESS)</span></div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno"><a class="line" href="classm5_1_1unit_1_1_unit_unified.html#a15d289846654520f52068fed9bd13781">  182</a></span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#a15d289846654520f52068fed9bd13781">add</a>(<a class="code hl_class" href="classm5_1_1unit_1_1_component.html">Component</a>&amp; u, spi_device_handle_t handle, <span class="keyword">const</span> gpio_num_t cs = GPIO_NUM_NC);</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span> </div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span> </div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#afb723f54c355657542dd04f8e3491147">add</a>(<a class="code hl_class" href="classm5_1_1unit_1_1_component.html">Component</a>&amp; u, m5::hal::bus::Bus* bus);</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span> </div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#a61875daf39c247f73bae35d2c73d916e">begin</a>();</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#a9a60bccbf69eb53aaf3c80584a54447d">update</a>(<span class="keyword">const</span> <span class="keywordtype">bool</span> force = <span class="keyword">false</span>);</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span> </div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    std::string <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#a31ca727adaed1d1bfd188a326ae2d423">debugInfo</a>() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span> </div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span><span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    <span class="keywordtype">bool</span> add_children(<a class="code hl_class" href="classm5_1_1unit_1_1_component.html">Component</a>&amp; u);</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    std::string make_unit_info(<span class="keyword">const</span> <a class="code hl_class" href="classm5_1_1unit_1_1_component.html">Component</a>* u, <span class="keyword">const</span> uint8_t indent = 0) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span> </div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span><span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    container_type _units{};</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span> </div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keyword">static</span> uint32_t _registerCount;</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>};</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span> </div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>}  <span class="comment">// namespace unit</span></div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>}  <span class="comment">// namespace m5</span></div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span> </div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno"><a class="line" href="classm5_1_1unit_1_1_unit_unified.html#a15d289846654520f52068fed9bd13781">  183</a></span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#a15d289846654520f52068fed9bd13781">add</a>(<a class="code hl_class" href="classm5_1_1unit_1_1_component.html">Component</a>&amp; u, spi_device_handle_t handle, <span class="keyword">const</span> gpio_num_t cs = GPIO_NUM_NC);</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span> </div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span> </div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#afb723f54c355657542dd04f8e3491147">add</a>(<a class="code hl_class" href="classm5_1_1unit_1_1_component.html">Component</a>&amp; u, m5::hal::bus::Bus* bus);</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span> </div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#a61875daf39c247f73bae35d2c73d916e">begin</a>();</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#a9a60bccbf69eb53aaf3c80584a54447d">update</a>(<span class="keyword">const</span> <span class="keywordtype">bool</span> force = <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span> </div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    std::string <a class="code hl_function" href="classm5_1_1unit_1_1_unit_unified.html#a31ca727adaed1d1bfd188a326ae2d423">debugInfo</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span> </div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span><span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keywordtype">bool</span> add_children(<a class="code hl_class" href="classm5_1_1unit_1_1_component.html">Component</a>&amp; u);</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    std::string make_unit_info(<span class="keyword">const</span> <a class="code hl_class" href="classm5_1_1unit_1_1_component.html">Component</a>* u, <span class="keyword">const</span> uint8_t indent = 0) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span> </div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span><span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    container_type _units{};</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span> </div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    <span class="keyword">static</span> uint32_t _registerCount;</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>};</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span> </div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>}  <span class="comment">// namespace unit</span></div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>}  <span class="comment">// namespace m5</span></div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span> </div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="a_m5_unit_component_8hpp_html"><div class="ttname"><a href="_m5_unit_component_8hpp.html">M5UnitComponent.hpp</a></div><div class="ttdoc">Main header of M5UnitComponent.</div></div>
 <div class="ttc" id="aclassm5_1_1unit_1_1_component_html"><div class="ttname"><a href="classm5_1_1unit_1_1_component.html">m5::unit::Component</a></div><div class="ttdoc">Base class of unit component.</div></div>
 <div class="ttc" id="aclassm5_1_1unit_1_1_unit_unified_html_a15d289846654520f52068fed9bd13781"><div class="ttname"><a href="classm5_1_1unit_1_1_unit_unified.html#a15d289846654520f52068fed9bd13781">m5::unit::UnitUnified::add</a></div><div class="ttdeci">bool add(Component &amp;u, spi_device_handle_t handle, const gpio_num_t cs=GPIO_NUM_NC)</div><div class="ttdoc">Adding unit to be managed (SPI, ESP-IDF native driver)</div></div>
@@ -208,7 +208,7 @@ $(function(){initNavTree('_m5_unit_unified_8hpp_source.html',''); initResizable(
 <div class="ttc" id="aclassm5_1_1unit_1_1_unit_unified_html_acc8dd860a59342229f5d5fb560bb71d5"><div class="ttname"><a href="classm5_1_1unit_1_1_unit_unified.html#acc8dd860a59342229f5d5fb560bb71d5">m5::unit::UnitUnified::add</a></div><div class="ttdeci">bool add(Component &amp;u, const int8_t rx_pin, const int8_t tx_pin)</div><div class="ttdoc">Add unit to be managed (GPIO)</div></div>
 <div class="ttc" id="aclassm5_1_1unit_1_1_unit_unified_html_ae2246199814b37805e66e19837c91d59"><div class="ttname"><a href="classm5_1_1unit_1_1_unit_unified.html#ae2246199814b37805e66e19837c91d59">m5::unit::UnitUnified::add</a></div><div class="ttdeci">bool add(Component &amp;u, i2c_master_bus_handle_t bus, const i2c_port_t port, const gpio_num_t sda, const gpio_num_t scl)</div><div class="ttdoc">Adding unit to be managed (I2C, ESP-IDF native driver, with the bus port and pins)</div></div>
 <div class="ttc" id="aclassm5_1_1unit_1_1_unit_unified_html_afb723f54c355657542dd04f8e3491147"><div class="ttname"><a href="classm5_1_1unit_1_1_unit_unified.html#afb723f54c355657542dd04f8e3491147">m5::unit::UnitUnified::add</a></div><div class="ttdeci">bool add(Component &amp;u, TwoWire &amp;wire)</div><div class="ttdoc">Add unit to be managed (I2C via TwoWire)</div></div>
-<div class="ttc" id="anamespacem5_html"><div class="ttname"><a href="namespacem5.html">m5</a></div><div class="ttdoc">Top level namespace of M5Stack.</div><div class="ttdef"><b>Definition</b> test_helper.hpp:20</div></div>
+<div class="ttc" id="anamespacem5_html"><div class="ttname"><a href="namespacem5.html">m5</a></div><div class="ttdoc">Top level namespace of M5Stack.</div><div class="ttdef"><b>Definition</b> test_helper.hpp:24</div></div>
 <div class="ttc" id="anamespaceunit_html"><div class="ttname"><a href="namespaceunit.html">unit</a></div><div class="ttdoc">Unit-related namespace.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

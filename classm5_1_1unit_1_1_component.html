@@ -27,7 +27,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">M5UnitUnified<span id="projectnumber">&#160;0.6.5 git rev:e4a7601</span>
+   <div id="projectname">M5UnitUnified<span id="projectnumber">&#160;0.6.6 git rev:99932a4</span>
    </div>
   </td>
  </tr>
@@ -930,12 +930,13 @@ template&lt;class T &gt; </div>
 <p>Assign SPI device handle (ESP-IDF native driver, borrowed) </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">handle</td><td>ESP-IDF SPI device handle (create with spics_io_num = -1; init bus with SPI_DMA_DISABLED) </td></tr>
+    <tr><td class="paramname">handle</td><td>ESP-IDF SPI device handle (create with spics_io_num = -1; the bus may use DMA or not) </td></tr>
     <tr><td class="paramname">cs</td><td>CS GPIO controlled manually by this library. If <code>GPIO_NUM_NC</code> (default), uses <code><a class="el" href="#ad0ec815607bc9e68f806430594665acc" title="Address used to I2C access the device.">address()</a></code> as the CS pin (same convention as Arduino SPI) </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if successful </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: call the unit from one task (other devices on the bus are arbitrated by the driver) </dd></dl>
 
 </div>
 </div>
