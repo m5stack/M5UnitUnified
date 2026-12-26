@@ -284,9 +284,8 @@ void setup()
 
     // Note that the depending on the target unit
     SPISettings settings = {10000000, MSBFIRST, SPI_MODE1};
-    if (!Units.add(cap, SPI, settings) || !Units.begin()) {
+    if (!Units.add(unit, SPI, settings) || !Units.begin()) {
         M5_LOGE("Failed to begin");
-        lcd.fillScreen(TFT_RED);
         while (true) {
             m5::utility::delay(10000);
         }
@@ -307,7 +306,8 @@ void loop() {
 - ESP-IDF native (5.1 or later)
 
 > **NOTE:** The ESP-IDF native build targets ESP-IDF **5.1 or later** (5.x and 6.x).
-> ESP32-P4 requires ESP-IDF **5.3 or later**, and ESP32-C5 / ESP32-C61 require ESP-IDF **5.5 or later**.
+> ESP32-P4 requires ESP-IDF **5.3 or later** (5.5.7 or later, or 6.1, is recommended: earlier releases can fail to start on ESP32-P4, see [esp-idf#19020](https://github.com/espressif/esp-idf/issues/19020)), ESP32-C5 requires ESP-IDF **5.5 or later**, and ESP32-C61 requires ESP-IDF **5.5.2 or later**.
+> CoreP4X (ESP32-P4 rev 3) requires ESP-IDF **5.5 or later**.
 > On NessoN1, `wiring::addHatI2C` uses the HatPort, which is the ESP32-C6 LP I2C. This requires ESP-IDF **5.3 or later** for the ESP-IDF native build, and Arduino-ESP32 **3.2 or later** for Arduino.
 
 In the future, all connections will be made through M5HAL, eliminating the need to use Wire class etc. directly.

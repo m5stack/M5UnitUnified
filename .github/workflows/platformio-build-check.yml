@@ -75,6 +75,9 @@ jobs:
           - Paper
           - CoreInk
           - Tab5
+          - CoreP4X  # ESP32-P4 rev 3: not interchangeable with Tab5 (rev 1.x)
+          - ToughC5  # ESP32-C5 on pioarduino
+          - StampC3  # ESP32-C3: one I2C (no Wire1)
 
     steps:
       - name: Checkout

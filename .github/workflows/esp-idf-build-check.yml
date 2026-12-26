@@ -57,11 +57,11 @@ jobs:
       matrix:
         # Version boundaries: v5.1.7 legacy driver (v5.0.x is excluded because
         # M5GFX needs esp_mm, added in v5.1), v5.4.4 new driver/*_master.h
-        # generation, v5.5.4 latest 5.x, v6.1 latest 6.x
+        # generation, v5.5.7 latest 5.x, v6.1 latest 6.x
         idf:
           - v5.1.7
           - v5.4.4
-          - v5.5.4
+          - v5.5.7
           - v6.1
 
         # Every chip runs every version boundary, except where the chip is not
@@ -98,9 +98,46 @@ jobs:
           esp_idf_version: ${{ matrix.idf }}
           target: ${{ matrix.target }}
           path: extras/idf_check
+          # esp32p4 needs the board (see extras/idf_check/m5_board.cmake): these rows build M5Tab5,
+          # and CoreP4X has a job of its own (build-corep4x)
           command: |
-            idf.py build 2>&1 | tee build.log
+            idf.py ${{ matrix.target == 'esp32p4' && '-DM5_BOARD=tab5' || '' }} build 2>&1 | tee build.log
             status=${PIPESTATUS[0]}
             if [ "$status" -ne 0 ]; then exit "$status"; fi
             grep -q "Support I2C_Class" build.log \
               || { echo "ERROR: adapter_i2c.cpp built the I2C_Class stub"; exit 1; }
+
+  # CoreP4X: ESP32-P4 chip revision 3.x, which selects other code in ESP-IDF than the M5Tab5 rows of build
+  # (revision 1.x). CoreP4X needs ESP-IDF v5.5 or later.
+  build-corep4x:
+    name: esp32p4:${{ matrix.idf }}:CoreP4X
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        idf:
+          - v5.5.7
+          - v6.1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build for CoreP4X and check that the I2C_Class adapter is not the stub
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: ${{ matrix.idf }}
+          target: esp32p4
+          path: extras/idf_check
+          # esp-idf-ci-action runs the command in bash -c '...': no single quotes in it
+          command: |
+            idf.py -DM5_BOARD=corep4x build 2>&1 | tee build.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -ne 0 ]; then exit "$status"; fi
+            grep -q "Support I2C_Class" build.log \
+              || { echo "ERROR: adapter_i2c.cpp built the I2C_Class stub"; exit 1; }
+            grep -qx "CONFIG_ESP32P4_REV_MIN_FULL=301" sdkconfig \
+              || { echo "ERROR: not built for the CoreP4X chip revision (3.x)"; exit 1; }

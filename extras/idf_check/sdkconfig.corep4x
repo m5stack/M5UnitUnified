@@ -1,0 +1,3 @@
+# CoreP4X (-DM5_BOARD=corep4x): ESP32-P4 chip revision 3.x. Needs ESP-IDF v5.5 or later.
+# This is the default of ESP-IDF; it is stated so that the image cannot be built for the pre-v3 silicon of M5Tab5.
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=n
